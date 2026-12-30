@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MOONLIGHT BAKEHOUSE</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: #fdf6ec;
+      color: #4a3728;
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #fff8ef;
+      border-bottom: 2px solid #f0dcc4;
+      padding: 12px 14px;
+    }
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 16px;
+      color: #6b4423;
+    }
+    .stats {
+      display: flex;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: #f5e6d3;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .cam-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .cam-btn, .tab-btn, button {
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .cam-btn {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      font-size: 12px;
+      background: #eee0cf;
+      color: #5a422f;
+    }
+    .cam-btn.active {
+      background: #8b5a2b;
+      color: #fff;
+    }
+    main {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .card {
+      background: #fff;
+      border: 1.5px solid #f0dcc4;
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(107, 68, 35, 0.06);
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 10px 0;
+      color: #6b4423;
+    }
+    .order-box {
+      background: #fffaf2;
+      border: 1.5px dashed #dca86b;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .order-main {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .order-badge {
+      display: inline-block;
+      background: #ffe5c2;
+      color: #7a4617;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .menu-item {
+      background: #fffaf3;
+      border: 1.5px solid #ead5bc;
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .menu-item.selected {
+      background: #ffe8c8;
+      border-color: #c68642;
+    }
+    .menu-item.wanted {
+      box-shadow: 0 0 0 2px #f2a65a;
+    }
+    .menu-emoji {
+      font-size: 24px;
+      display: block;
+      margin-bottom: 3px;
+    }
+    .step-badge {
+      display: inline-block;
+      background: #c68642;
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .canvas-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      margin: 10px 0;
+    }
+    canvas {
+      background: #f9efe2;
+      border: 2px solid #e2c7a8;
+      border-radius: 18px;
+      touch-action: none;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 14px;
+      background: #efe2d1;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #e6a96b, #c67c3b);
+      transition: width 0.15s;
+    }
+    .action-btn {
+      width: 100%;
+      padding: 12px;
+      background: #8b5a2b;
+      color: #fff;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+    .action-btn.secondary {
+      background: #e9d8c3;
+      color: #4a3728;
+    }
+    .action-btn.danger {
+      background: #c95b4b;
+      color: #fff;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .row > * { flex: 1; }
+    .storage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .ing-box {
+      background: #fffaf3;
+      border: 1px solid #ead5bc;
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      gap: 4px;
+    }
+    .small-btn {
+      padding: 5px 8px;
+      font-size: 11px;
+      background: #c68642;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1.5px solid #e0c8ab;
+      font-size: 14px;
+      margin-top: 4px;
+      font-family: inherit;
+      background: #fff;
+    }
+    .tabs {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff8ef;
+      border-top: 2px solid #f0dcc4;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px;
+      gap: 4px;
+      z-index: 30;
+    }
+    .tab-btn {
+      padding: 10px 4px;
+      background: transparent;
+      color: #7c5c43;
+      font-size: 12px;
+    }
+    .tab-btn.active {
+      background: #f0d7b8;
+      color: #4a2e16;
+    }
+    .hidden { display: none; }
+    .shop-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f2e4d3;
+      font-size: 13px;
+    }
+    .shop-item:last-child { border-bottom: none; }
+    .notice {
+      font-size: 12px;
+      color: #7b5e47;
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+    .toast {
+      position: fixed;
+      top: 98px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #4a3728;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 50;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="title-row">
+    <h1>🌙 MOONLIGHT BAKEHOUSE</h1>
+    <div class="stats">
+      <span class="pill">🪙 <span id="coinText">500</span></span>
+      <span class="pill">⭐ Lv.<span id="levelText">1</span></span>
+      <span class="pill">💾 <span id="saveStatus">저장됨</span></span>
+    </div>
+  </div>
+  <div class="cam-row">
+    <button class="cam-btn active" onclick="setCamera('1인칭 주방', this)">1인칭 주방</button>
+    <button class="cam-btn" onclick="setCamera('3인칭 캐릭터', this)">3인칭</button>
+    <button class="cam-btn" onclick="setCamera('매장 전체', this)">매장 전체</button>
+    <button class="cam-btn" onclick="setCamera('요리 집중', this)">요리 집중</button>
+    <button class="cam-btn" onclick="copyInvite()">🔗 친구 초대</button>
+  </div>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<main>
+  <!-- 손님 주문 카드 -->
+  <div class="card">
+    <h2 class="section-title">🙋‍♀️ 현재 손님 주문</h2>
+    <div class="order-box">
+      <div class="order-main">
+        <span class="order-badge" id="customerName">손님 #1</span><br />
+        주문 메뉴: <strong id="orderMenuText">크루아상</strong><br />
+        주문 보너스: <strong id="orderBonusText">+40코인</strong>
+      </div>
+      <button class="small-btn" onclick="skipCustomer()">다른 손님</button>
+    </div>
+  </div>
+
+  <!-- 베이킹 탭 -->
+  <section id="tab-bake">
+    <div class="card">
+      <h2 class="section-title">🥐 빵·디저트 (16종) & 음료 (12종)</h2>
+      <div class="menu-grid" id="menuGrid"></div>
+      <p class="notice" id="recipeReqText">필요 재료: 밀가루 1, 버터 1</p>
+    </div>
+
+    <div class="card">
+      <span class="step-badge" id="stepBadge">단계 1 / 4 · 메뉴 선택</span>
+      <h2 class="section-title" id="workTitle">🥐 크루아상 만들기</h2>
+      <p class="notice" id="camDesc">현재 시점: 1인칭 주방 — 직접 반죽하고 구워요.</p>
+
+      <div id="step-1">
+        <p class="notice">1️⃣ 재료를 자동 차감하고 그릇에 넣어 반죽/제조를 시작해요.</p>
+        <button class="action-btn" onclick="startBakingWithAutoDeduct()">재료 자동 차감 후 시작하기</button>
+      </div>
+
+      <div id="step-2" class="hidden">
+        <p class="notice">2️⃣ 그릇 위를 손가락으로 빙글빙글 돌려 반죽을 섞어주세요!</p>
+        <div class="canvas-wrap">
+          <canvas id="mixCanvas" width="260" height="200"></canvas>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="mixProgress"></div></div>
+        <p class="notice">진행도: <strong id="mixPct">0</strong>%</p>
+      </div>
+
+      <div id="step-3" class="hidden">
+        <p class="notice">3️⃣ 오븐 온도와 시간을 맞춰 구워주세요 (또는 음료 추출)!</p>
+        <div class="row">
+          <label class="notice">온도: <strong id="tempVal">180</strong>°C
+            <input type="range" min="150" max="220" value="180" oninput="document.getElementById('tempVal').textContent=this.value" />
+          </label>
+          <label class="notice">시간: <strong id="timeVal">15</strong>분
+            <input type="range" min="5" max="30" value="15" oninput="document.getElementById('timeVal').textContent=this.value" />
+          </label>
+        </div>
+        <button class="action-btn" onclick="bakeItem()">🔥 굽기 / 제조하기</button>
+      </div>
+
+      <div id="step-4" class="hidden">
+        <p class="notice">4️⃣ 완성! 토핑을 올려 진열대에 올리고 손님에게 판매해요.</p>
+        <div class="row">
+          <button class="action-btn secondary" onclick="addTopping('크림', '생크림')">+ 크림</button>
+          <button class="action-btn secondary" onclick="addTopping('딸기', '딸기')">+ 딸기</button>
+          <button class="action-btn secondary" onclick="addTopping('초코', '초콜릿')">+ 초코</button>
+        </div>
+        <button class="action-btn" onclick="sellItem()">💰 진열 & 판매하기 (+<span id="sellPrice">120</span>코인)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 재료/냉장고 탭 -->
+  <section id="tab-storage" class="hidden">
+    <div class="card">
+      <h2 class="section-title">🧊 재료 보관함 (냉장고 · 선반 · 냉동고)</h2>
+      <div class="storage-grid" id="storageGrid"></div>
+    </div>
+  </section>
+
+  <!-- 레시피북 & 메뉴 개발 탭 -->
+  <section id="tab-dev" class="hidden">
+    <div class="card">
+      <h2 class="section-title">🧪 나만의 메뉴 개발소</h2>
+      <label class="notice">새 메뉴 이름</label>
+      <input type="text" id="newName" placeholder="예: 말차 피스타치오 크루아상" />
+      <label class="notice">기본 베이스</label>
+      <select id="newBase">
+        <option value="🥐">빵 반죽 (크루아상 계열)</option>
+        <option value="🍰">케이크 시트</option>
+        <option value="🍪">쿠키 반죽</option>
+        <option value="☕">에스프레소 커피</option>
+        <option value="🧋">우유 논커피</option>
+      </select>
+      <label class="notice">희망 판매 가격 (코인)</label>
+      <input type="number" id="newPrice" value="180" min="50" max="999" />
+      <button class="action-btn" onclick="createCustomMenu()">✨ 메뉴판에 등록하기</button>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">📖 레시피북 (총 <span id="recipeCount">0</span>개)</h2>
+      <div id="recipeList" class="notice"></div>
+    </div>
+  </section>
+
+  <!-- 가게 꾸미기 & 확장 & 세이브 탭 -->
+  <section id="tab-shop" class="hidden">
+    <div class="card">
+      <h2 class="section-title">🏡 부지 확장 & 인테리어</h2>
+      <div id="shopList"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">👩‍🍳 캐릭터 꾸미기</h2>
+      <div class="row">
+        <select id="charHair" onchange="saveGame('헤어스타일 저장됨')">
+          <option>포니테일</option><option>단발</option><option>웨이브</option><option>숏컷</option>
+        </select>
+        <select id="charApron" onchange="saveGame('앞치마 저장됨')">
+          <option>베이지 앞치마</option><option>핑크 리본</option><option>클래식 블랙</option><option>민트 체크</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">💾 브라우저 세이브 관리</h2>
+      <p class="notice">진행 상황은 이 브라우저(<code>localStorage</code>)에 자동 저장됩니다.</p>
+      <div class="row">
+        <button class="action-btn" onclick="saveGame('지금 저장했어요!')">지금 저장</button>
+        <button class="action-btn secondary" onclick="loadGame(true)">저장 불러오기</button>
+      </div>
+      <button class="action-btn danger" onclick="resetGame()">초기화 (새로 시작)</button>
+    </div>
+  </section>
+</main>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('bake', this)">🥐 베이킹</button>
+  <button class="tab-btn" onclick="switchTab('storage', this)">🧊 재료함</button>
+  <button class="tab-btn" onclick="switchTab('dev', this)">🧪 메뉴개발</button>
+  <button class="tab-btn" onclick="switchTab('shop', this)">🏡 확장/세이브</button>
+</div>
+
+<script>
+  const SAVE_KEY = 'moonlight_bakehouse_save_v1';
+
+  const DEFAULT_MENUS = [
+    { name: '크루아상', emoji: '🥐', price: 120, req: { '밀가루': 1, '버터': 1 } },
+    { name: '소금빵', emoji: '🥖', price: 110, req: { '밀가루': 1, '버터': 1 } },
+    { name: '식빵', emoji: '🍞', price: 100, req: { '밀가루': 2, '우유': 1 } },
+    { name: '바게트', emoji: '🥖', price: 120, req: { '밀가루': 2, '설탕': 1 } },
+    { name: '시나몬롤', emoji: '🌀', price: 140, req: { '밀가루': 1, '버터': 1, '설탕': 1 } },
+    { name: '마들렌', emoji: '🧁', price: 110, req: { '밀가루': 1, '달걀': 1, '버터': 1 } },
+    { name: '휘낭시에', emoji: '🍪', price: 130, req: { '밀가루': 1, '달걀': 1, '버터': 1 } },
+    { name: '버터쿠키', emoji: '🍪', price: 100, req: { '밀가루': 1, '버터': 1, '설탕': 1 } },
+    { name: '브라우니', emoji: '🍫', price: 140, req: { '초콜릿': 1, '달걀': 1, '버터': 1 } },
+    { name: '머핀', emoji: '🧁', price: 120, req: { '밀가루': 1, '달걀': 1, '우유': 1 } },
+    { name: '도넛', emoji: '🍩', price: 120, req: { '밀가루': 1, '설탕': 1, '우유': 1 } },
+    { name: '딸기케이크', emoji: '🍰', price: 200, req: { '밀가루': 1, '생크림': 1, '딸기': 1 } },
+    { name: '초코케이크', emoji: '🎂', price: 210, req: { '밀가루': 1, '초콜릿': 1, '생크림': 1 } },
+    { name: '바스크치즈', emoji: '🧀', price: 220, req: { '크림치즈': 2, '달걀': 1 } },
+    { name: '레몬타르트', emoji: '🍋', price: 180, req: { '밀가루': 1, '버터': 1, '설탕': 1 } },
+    { name: '생크림케이크', emoji: '🎂', price: 190, req: { '밀가루': 1, '달걀': 1, '생크림': 1 } },
+    { name: '아메리카노', emoji: '☕', price: 90, req: { '설탕': 1 } },
+    { name: '카페라테', emoji: '☕', price: 110, req: { '우유': 1 } },
+    { name: '바닐라라테', emoji: '☕', price: 120, req: { '우유': 1, '설탕': 1 } },
+    { name: '카푸치노', emoji: '☕', price: 120, req: { '우유': 1, '생크림': 1 } },
+    { name: '카라멜마키아토', emoji: '☕', price: 130, req: { '우유': 1, '설탕': 1 } },
+    { name: '모카', emoji: '☕', price: 130, req: { '우유': 1, '초콜릿': 1 } },
+    { name: '딸기라테', emoji: '🍓', price: 140, req: { '우유': 1, '딸기': 1 } },
+    { name: '초코라테', emoji: '🍫', price: 130, req: { '우유': 1, '초콜릿': 1 } },
+    { name: '말차라테', emoji: '🍵', price: 140, req: { '우유': 1, '말차가루': 1 } },
+    { name: '레몬에이드', emoji: '🍋', price: 120, req: { '설탕': 1 } },
+    { name: '복숭아아이스티', emoji: '🍑', price: 110, req: { '설탕': 1 } },
+    { name: '초코프라페', emoji: '🥤', price: 150, req: { '초콜릿': 1, '생크림': 1 } }
+  ];
+
+  const DEFAULT_INGREDIENTS = [
+    { name: '밀가루', emoji: '🌾', stock: 12, cost: 20 },
+    { name: '우유', emoji: '🥛', stock: 12, cost: 20 },
+    { name: '달걀', emoji: '🥚', stock: 10, cost: 25 },
+    { name: '버터', emoji: '🧈', stock: 10, cost: 30 },
+    { name: '설탕', emoji: '🧂', stock: 12, cost: 15 },
+    { name: '생크림', emoji: '🍦', stock: 8, cost: 35 },
+    { name: '딸기', emoji: '🍓', stock: 8, cost: 40 },
+    { name: '초콜릿', emoji: '🍫', stock: 8, cost: 40 },
+    { name: '말차가루', emoji: '🍵', stock: 6, cost: 45 },
+    { name: '크림치즈', emoji: '🧀', stock: 6, cost: 45 }
+  ];
+
+  const DEFAULT_UPGRADES = [
+    { name: '오븐 추가', cost: 200, done: false },
+    { name: '매장 부지 확장', cost: 350, done: false },
+    { name: '테라스 추가', cost: 500, done: false },
+    { name: '야외 정원 꾸미기', cost: 700, done: false },
+    { name: '2층 건물 확장', cost: 1200, done: false }
+  ];
+
+  let state = {
+    coins: 500,
+    level: 1,
+    salesCount: 0,
+    selectedIdx: 0,
+    cameraMode: '1인칭 주방',
+    hair: '포니테일',
+    apron: '베이지 앞치마',
+    menus: JSON.parse(JSON.stringify(DEFAULT_MENUS)),
+    ingredients: JSON.parse(JSON.stringify(DEFAULT_INGREDIENTS)),
+    upgrades: JSON.parse(JSON.stringify(DEFAULT_UPGRADES)),
+    customer: { num: 1, menuName: '크루아상', bonus: 40 }
+  };
+
+  let mixValue = 0;
+  let toppingBonus = 0;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => { t.style.display = 'none'; }, 2000);
+  }
+
+  function saveGame(toastMsg) {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      document.getElementById('saveStatus').textContent = '저장됨';
+      if (toastMsg) showToast(toastMsg);
+    } catch (e) {
+      document.getElementById('saveStatus').textContent = '저장불가';
+    }
+  }
+
+  function loadGame(showMsg = false) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      state = {
+        ...state,
+        ...parsed,
+        menus: Array.isArray(parsed.menus) && parsed.menus.length ? parsed.menus : state.menus,
+        ingredients: Array.isArray(parsed.ingredients) && parsed.ingredients.length ? parsed.ingredients : state.ingredients,
+        upgrades: Array.isArray(parsed.upgrades) && parsed.upgrades.length ? parsed.upgrades : state.upgrades,
+        customer: parsed.customer || state.customer
+      };
+      document.getElementById('charHair').value = state.hair;
+      document.getElementById('charApron').value = state.apron;
+      renderAll();
+      if (showMsg) showToast('저장된 데이터를 불러왔어요!');
+    } catch (e) {
+      if (showMsg) showToast('불러오기에 실패했어요.');
+    }
+  }
+
+  function resetGame() {
+    localStorage.removeItem(SAVE_KEY);
+    state = {
+      coins: 500,
+      level: 1,
+      salesCount: 0,
+      selectedIdx: 0,
+      cameraMode: '1인칭 주방',
+      hair: '포니테일',
+      apron: '베이지 앞치마',
+      menus: JSON.parse(JSON.stringify(DEFAULT_MENUS)),
+      ingredients: JSON.parse(JSON.stringify(DEFAULT_INGREDIENTS)),
+      upgrades: JSON.parse(JSON.stringify(DEFAULT_UPGRADES)),
+      customer: { num: 1, menuName: '크루아상', bonus: 40 }
+    };
+    toppingBonus = 0;
+    nextStep(1);
+    renderAll();
+    showToast('게임이 초기화되었어요.');
+  }
+
+  function generateOrder() {
+    const picked = state.menus[Math.floor(Math.random() * state.menus.length)];
+    state.customer = {
+      num: state.customer.num + 1,
+      menuName: picked.name,
+      bonus: 35 + Math.floor(Math.random() * 35)
+    };
+  }
+
+  function skipCustomer() {
+    generateOrder();
+    renderCustomer();
+    renderMenus();
+    saveGame('새 손님이 왔어요!');
+  }
+
+  function formatReq(req) {
+    const entries = Object.entries(req || {});
+    if (!entries.length) return '기본 재료';
+    return entries.map(([k, v]) => `${k} ${v}`).join(', ');
+  }
+
+  function updateHeader() {
+    document.getElementById('coinText').textContent = state.coins;
+    document.getElementById('levelText').textContent = state.level;
+  }
+
+  function renderCustomer() {
+    document.getElementById('customerName').textContent = `손님 #${state.customer.num}`;
+    document.getElementById('orderMenuText').textContent = state.customer.menuName;
+    document.getElementById('orderBonusText').textContent = `+${state.customer.bonus}코인`;
+  }
+
+  function renderMenus() {
+    const grid = document.getElementById('menuGrid');
+    grid.innerHTML = '';
+    if (state.selectedIdx >= state.menus.length) state.selectedIdx = 0;
+    const currentMenu = state.menus[state.selectedIdx];
+
+    state.menus.forEach((m, i) => {
+      const div = document.createElement('div');
+      const isWanted = m.name === state.customer.menuName;
+      div.className = 'menu-item' +
+        (i === state.selectedIdx ? ' selected' : '') +
+        (isWanted ? ' wanted' : '');
+      div.innerHTML = `<span class="menu-emoji">${m.emoji}</span>${m.name}${isWanted ? '<br><small>🙋‍♀️주문</small>' : ''}`;
+      div.onclick = () => {
+        state.selectedIdx = i;
+        toppingBonus = 0;
+        nextStep(1);
+        renderMenus();
+        saveGame();
+      };
+      grid.appendChild(div);
+    });
+
+    document.getElementById('workTitle').textContent = `${currentMenu.emoji} ${currentMenu.name} 만들기`;
+    document.getElementById('recipeReqText').textContent = `필요 재료: ${formatReq(currentMenu.req)}`;
+    document.getElementById('sellPrice').textContent = getExpectedSellPrice();
+    document.getElementById('recipeCount').textContent = state.menus.length;
+    document.getElementById('recipeList').innerHTML = state.menus
+      .map(m => `${m.emoji} ${m.name} (${m.price}코인 · ${formatReq(m.req)})`)
+      .join(' · ');
+  }
+
+  function getExpectedSellPrice() {
+    const menu = state.menus[state.selectedIdx];
+    const isOrderMatch = menu.name === state.customer.menuName;
+    return menu.price + toppingBonus + (isOrderMatch ? state.customer.bonus : 0);
+  }
+
+  function renderStorage() {
+    const grid = document.getElementById('storageGrid');
+    grid.innerHTML = '';
+    state.ingredients.forEach((ing, i) => {
+      const box = document.createElement('div');
+      box.className = 'ing-box';
+      box.innerHTML = `<span>${ing.emoji} ${ing.name} <strong>${ing.stock}</strong></span><button class="small-btn" onclick="buyIng(${i})">+5 (${ing.cost})</button>`;
+      grid.appendChild(box);
+    });
+  }
+
+  function buyIng(i) {
+    const ing = state.ingredients[i];
+    if (state.coins < ing.cost) return showToast('코인이 부족해요!');
+    state.coins -= ing.cost;
+    ing.stock += 5;
+    updateHeader();
+    renderStorage();
+    saveGame(`${ing.name} 5개 구매 완료!`);
+  }
+
+  function renderShop() {
+    const list = document.getElementById('shopList');
+    list.innerHTML = '';
+    state.upgrades.forEach((u, i) => {
+      const div = document.createElement('div');
+      div.className = 'shop-item';
+      div.innerHTML = `<span>${u.name} (${u.cost}코인)</span>` +
+        (u.done ? '<strong>완료 ✅</strong>' : `<button class="small-btn" onclick="buyUpgrade(${i})">구매</button>`);
+      list.appendChild(div);
+    });
+  }
+
+  function buyUpgrade(i) {
+    const u = state.upgrades[i];
+    if (state.coins < u.cost) return showToast('코인이 부족해요!');
+    state.coins -= u.cost;
+    u.done = true;
+    state.level += 1;
+    updateHeader();
+    renderShop();
+    saveGame(`${u.name} 완료! 가게가 커졌어요 🎉`);
+  }
+
+  function switchTab(name, btn) {
+    ['bake', 'storage', 'dev', 'shop'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+    });
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function setCamera(mode, btn) {
+    state.cameraMode = mode;
+    document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('camDesc').textContent = `현재 시점: ${mode} — 화면 연출이 전환되었어요.`;
+    saveGame();
+  }
+
+  function copyInvite() {
+    const link = 'https://moonlight-bakehouse.demo/invite?room=' + Math.floor(1000 + Math.random() * 9000);
+    if (navigator.clipboard) navigator.clipboard.writeText(link).catch(() => {});
+    showToast('친구 초대 링크가 복사되었어요!');
+  }
+
+  function nextStep(n) {
+    [1, 2, 3, 4].forEach(s => {
+      document.getElementById('step-' + s).classList.toggle('hidden', s !== n);
+    });
+    const labels = ['', '단계 1 / 4 · 메뉴 선택', '단계 2 / 4 · 손으로 휘젓기', '단계 3 / 4 · 오븐 굽기', '단계 4 / 4 · 꾸미기 & 판매'];
+    document.getElementById('stepBadge').textContent = labels[n];
+    if (n === 2) {
+      mixValue = 0;
+      document.getElementById('mixProgress').style.width = '0%';
+      document.getElementById('mixPct').textContent = '0';
+      drawBowl(0);
+    }
+  }
+
+  function startBakingWithAutoDeduct() {
+    const menu = state.menus[state.selectedIdx];
+    const reqEntries = Object.entries(menu.req || {});
+
+    for (const [ingName, qty] of reqEntries) {
+      const found = state.ingredients.find(item => item.name === ingName);
+      if (!found || found.stock < qty) {
+        return showToast(`${ingName}이(가) 부족해요! 재료함에서 구매해 주세요.`);
+      }
+    }
+
+    for (const [ingName, qty] of reqEntries) {
+      const found = state.ingredients.find(item => item.name === ingName);
+      found.stock -= qty;
+    }
+
+    renderStorage();
+    saveGame(`재료 자동 차감 완료 (${formatReq(menu.req)})`);
+    nextStep(2);
+  }
+
+  function bakeItem() {
+    document.getElementById('sellPrice').textContent = getExpectedSellPrice();
+    nextStep(4);
+    showToast('노릇노릇하게 구워졌어요! 🔥');
+  }
+
+  function addTopping(label, ingName) {
+    const ing = state.ingredients.find(item => item.name === ingName);
+    if (ing && ing.stock > 0) {
+      ing.stock -= 1;
+      renderStorage();
+    }
+    toppingBonus += 25;
+    document.getElementById('sellPrice').textContent = getExpectedSellPrice();
+    saveGame(`${label} 토핑 추가! (+25코인)`);
+  }
+
+  function sellItem() {
+    const menu = state.menus[state.selectedIdx];
+    const isOrderMatch = menu.name === state.customer.menuName;
+    const earned = getExpectedSellPrice();
+
+    state.coins += earned;
+    state.salesCount += 1;
+    if (state.salesCount % 3 === 0) state.level += 1;
+    toppingBonus = 0;
+
+    if (isOrderMatch) {
+      generateOrder();
+      showToast(`주문 일치! +${earned}코인 획득 🎉`);
+    } else {
+      showToast(`판매 완료! +${earned}코인 획득 🎉`);
+    }
+
+    updateHeader();
+    renderCustomer();
+    renderMenus();
+    nextStep(1);
+    saveGame();
+  }
+
+  function createCustomMenu() {
+    const name = document.getElementById('newName').value.trim();
+    const emoji = document.getElementById('newBase').value;
+    const price = parseInt(document.getElementById('newPrice').value, 10) || 150;
+    if (!name) return showToast('새 메뉴 이름을 입력해주세요!');
+    state.menus.push({ name, emoji, price, req: { '밀가루': 1, '설탕': 1 } });
+    document.getElementById('newName').value = '';
+    renderMenus();
+    saveGame(`'${name}' 메뉴가 등록되었어요!`);
+  }
+
+  function renderAll() {
+    updateHeader();
+    renderCustomer();
+    renderMenus();
+    renderStorage();
+    renderShop();
+    document.getElementById('camDesc').textContent = `현재 시점: ${state.cameraMode} — 화면 연출이 전환되었어요.`;
+  }
+
+  // 휘젓기 캔버스
+  const canvas = document.getElementById('mixCanvas');
+  const ctx = canvas.getContext('2d');
+  let mixing = false;
+
+  function drawBowl(pct, tx = 130, ty = 100) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#d9bfa3';
+    ctx.beginPath();
+    ctx.arc(130, 100, 78, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = pct > 60 ? '#f3c68f' : '#fff0d6';
+    ctx.beginPath();
+    ctx.arc(130, 100, 62, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#6b4423';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(tx, ty);
+    ctx.lineTo(tx + 28, ty - 38);
+    ctx.stroke();
+  }
+
+  function handleMix(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    mixValue = Math.min(100, mixValue + 2.5);
+    document.getElementById('mixProgress').style.width = mixValue + '%';
+    document.getElementById('mixPct').textContent = Math.floor(mixValue);
+    drawBowl(mixValue, x, y);
+    if (mixValue >= 100) {
+      mixing = false;
+      showToast('반죽이 완벽하게 섞였어요!');
+      nextStep(3);
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (e) => { mixing = true; handleMix(e.clientX, e.clientY); });
+  canvas.addEventListener('pointermove', (e) => { if (mixing) handleMix(e.clientX, e.clientY); });
+  window.addEventListener('pointerup', () => { mixing = false; });
+
+  document.getElementById('charHair').addEventListener('change', (e) => {
+    state.hair = e.target.value;
+    saveGame('헤어스타일이 저장되었어요!');
+  });
+  document.getElementById('charApron').addEventListener('change', (e) => {
+    state.apron = e.target.value;
+    saveGame('앞치마가 저장되었어요!');
+  });
+
+  renderAll();
+  loadGame(false);
+  drawBowl(0);
+</script>
+</body>
+</html>
